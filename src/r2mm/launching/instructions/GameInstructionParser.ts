@@ -18,6 +18,7 @@ export default class GameInstructionParser {
         [DynamicGameInstruction.PROFILE_NAME, GameInstructionParser.profileNameResolver],
         [DynamicGameInstruction.NORTHSTAR_DIRECTORY, GameInstructionParser.northstarDirectoryResolver],
         [DynamicGameInstruction.GDWEAVE_FOLDER, GameInstructionParser.gdweaveFolderResolver],
+        [DynamicGameInstruction.GDPATCH_FOLDER, GameInstructionParser.gdpatchFolderResolver],
         [DynamicGameInstruction.BEPINEX_RENDERER_PRELOADER_PATH, GameInstructionParser.bepInExRendererPreloaderPath],
         [DynamicGameInstruction.UMM_PRELOADER_PATH, GameInstructionParser.ummPreloaderResolver]
     ]);
@@ -37,6 +38,18 @@ export default class GameInstructionParser {
         return resolvedString;
     }
 
+    public static async parseList(args: string[], game: Game, profile: Profile): Promise<string[] | R2Error> {
+        const parsedArgs: string[] = [];
+        for (const arg of args) {
+            const parsedArg = await this.parse(arg, game, profile);
+            if (parsedArg instanceof R2Error) {
+                return parsedArg;
+            }
+            parsedArgs.push(parsedArg);
+        }
+        return parsedArgs;
+    }
+
     private static async profileDirectoryResolver(game: Game, profile: Profile): Promise<string> {
         return profile.getProfilePath();
     }
@@ -49,13 +62,13 @@ export default class GameInstructionParser {
                 const corePath = await FsProvider.instance.realpath(profile.joinToProfilePath("BepInEx", "core"));
                 const preloaderPath = path.join(corePath,
                     (await FsProvider.instance.readdir(corePath))
-                        .filter((x: string) => ["BepInEx.Unity.Mono.Preloader.dll", "BepInEx.Unity.IL2CPP.dll", "BepInEx.Preloader.dll", "BepInEx.IL2CPP.dll"].includes(x))[0]!);
+                        .filter((x: string) => ["BepInEx.Unity.Mono.Preloader.dll", "BepInEx.Unity.IL2CPP.dll", "BepInEx.Preloader.dll", "BepInEx.IL2CPP.dll", "BepInEx.NET.CoreCLR.dll"].includes(x))[0]!);
                 return `${isProton ? 'Z:' : ''}${preloaderPath}`;
             } else {
                 const corePath = profile.joinToProfilePath("BepInEx", "core");
                 return path.join(corePath,
                     (await FsProvider.instance.readdir(corePath))
-                        .filter((x: string) => ["BepInEx.Unity.Mono.Preloader.dll", "BepInEx.Unity.IL2CPP.dll", "BepInEx.Preloader.dll", "BepInEx.IL2CPP.dll"].includes(x))[0]!);
+                        .filter((x: string) => ["BepInEx.Unity.Mono.Preloader.dll", "BepInEx.Unity.IL2CPP.dll", "BepInEx.Preloader.dll", "BepInEx.IL2CPP.dll", "BepInEx.NET.CoreCLR.dll"].includes(x))[0]!);
             }
         } catch (e) {
             const err: Error = e as Error;
@@ -68,7 +81,7 @@ export default class GameInstructionParser {
             return await FsProvider.instance.realpath(profile.joinToProfilePath("unstripped_corlib"));
         } catch (e) {
             const err: Error = e as Error;
-            return new R2Error("Unable to resolver Corelibs folder", `"unstripped_corlib" folder failed. No such folder exists for path: ${Profile.getActiveProfile().getProfilePath()}.\nReason: ${err.message}`, null);
+            return new R2Error("Unable to resolve Corelibs folder", `"unstripped_corlib" folder failed. No such folder exists for path: ${Profile.getActiveProfile().getProfilePath()}.\nReason: ${err.message}`, null);
         }
     }
 
@@ -82,6 +95,10 @@ export default class GameInstructionParser {
 
     private static async gdweaveFolderResolver(game: Game, profile: Profile): Promise<string | R2Error> {
         return profile.joinToProfilePath("GDWeave");
+    }
+
+    private static async gdpatchFolderResolver(game: Game, profile: Profile): Promise<string | R2Error> {
+        return profile.joinToProfilePath("GDPatch");
     }
 
     private static async bepInExRendererPreloaderPath(game: Game, profile: Profile): Promise<string | R2Error> {
@@ -106,6 +123,11 @@ export default class GameInstructionParser {
     }
 
     private static async ummPreloaderResolver(game: Game, profile: Profile): Promise<string | R2Error> {
+        if (["linux"].includes(appWindow.getPlatform().toLowerCase())) {
+            const isProton = await GameInstructionParser.isProton(game);
+            const ummPath = await FsProvider.instance.realpath(profile.joinToProfilePath("UMM", "Core", "UnityModManager.dll"));
+            return `${isProton ? 'Z:' : ''}${ummPath}`;
+        }
         return profile.joinToProfilePath("UMM", "Core", "UnityModManager.dll");
     }
 
