@@ -62,6 +62,7 @@ function buildRunners(runners: PlatformRunnersType): LoaderRunnersType {
         [PackageLoader.BEPINEX]: runners,
         [PackageLoader.BEPISLOADER]: runners,
         [PackageLoader.MELONLOADER]: runners,
+        [PackageLoader.MIO]: runners,
         [PackageLoader.NORTHSTAR]: runners,
         [PackageLoader.NONE]: runners,
         [PackageLoader.GODOTML]: runners,
@@ -71,6 +72,8 @@ function buildRunners(runners: PlatformRunnersType): LoaderRunnersType {
         [PackageLoader.GDWEAVE]: runners,
         [PackageLoader.RECURSIVE_MELONLOADER]: runners,
         [PackageLoader.UMM]: runners,
+        [PackageLoader.RIVET]: runners,
+        [PackageLoader.GDPATCH]: runners,
     }
 }
 

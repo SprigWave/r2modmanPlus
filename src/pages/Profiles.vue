@@ -1,67 +1,58 @@
 <template>
-  <div>
     <CreateProfileModal />
     <DeleteProfileModal />
     <RenameProfileModal />
     <ImportProfileModal />
     <!-- Content -->
-    <hero
-      title="Profile selection"
-      subtitle="Profiles help to organise mods easily"
-      heroType="primary"
-    />
-    <div class="columns">
-      <div class="column is-full">
-        <div>
-          <article class="media">
-            <div class="media-content">
-              <div class="content">
-                <div class='notification'>
-                    <div class="container">
-                        <i class='fas fa-long-arrow-alt-left margin-right' />
-                        <strong><a @click="backToGameSelection">Back to game selection</a></strong>
-                    </div>
-                </div>
-                <div v-for="(profileName) of profileList" :key="profileName">
-                  <a @click="setSelectedProfile(profileName, false)">
-                    <div class="container">
-                      <div class="border-at-bottom">
-                        <div class="card is-shadowless">
-                          <p
-                            :class="['card-header-title', {'has-text-info':activeProfileName === profileName}]"
-                          >{{profileName}}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </a>
-                </div>
-              </div>
-                <div class="container">
-                  <nav class="level">
-                    <div class="level-item">
-                      <a id="select-profile" class="button is-info" @click="moveToNextScreen()">Select profile</a>
-                    </div>
-                      <div class="level-item">
-                          <a id="rename-profile-disabled" class="button" v-if="activeProfileName === 'Default'" :disabled="true">Rename</a>
-                          <a id="rename-profile" class="button" @click="openRenameProfileModal()" v-else>Rename</a>
-                      </div>
-                    <div class="level-item">
-                      <a id="create-profile" class="button" @click="openCreateProfileModal()">Create new</a>
-                    </div>
-                    <div class="level-item">
-                      <a class="button" @click="openImportProfileModal()">Import / Update</a>
-                    </div>
-                    <div class="level-item">
-                        <a class="button is-danger" @click="openDeleteProfileModal()">Delete</a>
-                    </div>
-                  </nav>
-                </div>
-                </div>
-          </article>
+    <div id="profile-body">
+        <hero
+            :title="t('translations.pages.profileSelection.pageTitle.title')"
+            :subtitle="t('translations.pages.profileSelection.pageTitle.subtitle')"
+            heroType="primary"
+        />
+        <div class='notification'>
+            <div class="container">
+                <i class='fas fa-long-arrow-alt-left margin-right' />
+                <strong><a @click="backToGameSelection">{{ t('translations.pages.profileSelection.actions.backToGameSelection') }}</a></strong>
+            </div>
         </div>
-      </div>
+        <div id="profile-list" class="margin-top">
+            <div class="container" id="profile-list-content">
+                <div v-for="(profileName) of profileList" :key="profileName">
+                    <a @click="setSelectedProfile(profileName, false)">
+                        <div class="border-at-bottom">
+                            <div class="">
+                                <p
+                                    :class="['card-header-title', {'has-text-info':activeProfileName === profileName}]"
+                                >{{ profileName }}</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div id="profile-actions">
+            <div class="container" id="profile-actions-container">
+                <div id="profile-actions-row">
+                    <button class="button is-info" @click="moveToNextScreen()">
+                        {{ t('translations.pages.profileSelection.actions.select') }}
+                    </button>
+                    <button class="button" @click="openRenameProfileModal()" :disabled="activeProfileName === 'Default'">
+                        {{ t('translations.pages.profileSelection.actions.rename') }}
+                    </button>
+                    <button class="button" @click="openCreateProfileModal()">
+                        {{ t('translations.pages.profileSelection.actions.create') }}
+                    </button>
+                    <button class="button" @click="openImportProfileModal()">
+                        {{ t('translations.pages.profileSelection.actions.import') }}
+                    </button>
+                    <button class="button is-danger" @click="openDeleteProfileModal()">
+                        {{ t('translations.pages.profileSelection.actions.delete') }}
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
 </template>
 
 <script lang='ts' setup>
@@ -76,9 +67,11 @@ import { computed, onMounted } from 'vue';
 import { getStore } from '../providers/generic/store/StoreProvider';
 import { State } from '../store';
 import { useRouter } from 'vue-router';
+import {useI18n} from "vue-i18n";
 
 const store = getStore<State>();
 const router = useRouter();
+const { t } = useI18n();
 
 const profileList = computed(() => store.state.profiles.profileList);
 const activeProfileName = computed(() => store.getters['profile/activeProfileName']);
@@ -128,8 +121,6 @@ async function backToGameSelection() {
 }
 
 onMounted( async () => {
-    console.debug("Profiles view entered with active game", store.state.activeGame.settingsIdentifier);
-
     const settings = await store.getters.settings;
     await settings.load();
 
@@ -148,3 +139,50 @@ onMounted( async () => {
     await updateProfileList();
 })
 </script>
+
+<style lang="scss" scoped>
+#profile-body {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: 100vh;
+    flex: 1;
+}
+
+#profile-list {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+#profile-list-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+}
+
+#profile-actions {
+    position: sticky;
+    bottom: 0;
+    padding: 2rem;
+    justify-items: center;
+    display: block;
+    background-color: var(--background);
+}
+
+#profile-actions-container {
+    display: flex;
+    width: 100%;
+}
+
+#profile-actions-row {
+    display: flex;
+    align-self: start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: start;
+    text-align: left;
+    width: 100%;
+}
+</style>
