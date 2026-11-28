@@ -20,17 +20,17 @@
 ### What is it for?
 This fork exists solely to allow r2modman to mod games that are not through any one launcher.  (For those who may be concerned, the purpose of this fork is not to assist in piracy.) 
 ### Will it get additional features?
-I do not know any of the programming languages that this project utilizes, and I do not have a very good understanding of Git. I will not be maintaining this fork apart from adding support for new games and merging changes from upstream. 
+I only maintain the "Other" platform change. Everything else comes from upstream r2modman, and I merge upstream changes periodically.
 ### I got an error in r2modman after closing out a game, what is that about?
 You might run into an error in r2modman whenever closing a game after it being opened through r2modman. As far as I know, this error does not affect anything.
 ### How do I add a non-launcher game?
-To add a non-launcher game, simply select it in the game selection menu, select other, select your profile, go to settings, and then point the "Change (Game Name Here) directory" setting to your game directory.
+Select the game in the game selection menu, choose "Other" as the platform, select your profile, then go to Settings and use the "Change (Game Name Here) directory" setting to select the game's executable.
 ### How do I download it?
-To download it, go to releases and download the applicible executable for your operating system. If you're on Windows, it will be the exe files. If you're on MacOS, you download the zip with Mac in its name and maybe the dmg file, I don't really know anything about MacOS. If you're on Linux, you download either an AppImage, Pacman, tar.gz, rpm, or deb. The one download depends on your distrubtion and what it is derived from.
+To download it, go to releases and download the applicable executable for your operating system. Windows builds are the exe files. Linux builds are the AppImage, pacman, tar.gz, rpm, or deb, depending on your distribution. macOS builds are not currently produced by the fork's build workflow.
 ### Who do I report an issue to?
-Most likely the original r2modman. Apart from the readme and the GitHub actions workflow file, the only file I amended was the file that handles the game list.
+Most likely the original r2modman. The fork only changes the game list handling (`src/model/game/GameManager.ts`), this readme, and the release workflow.
 ### My game isn't supported!
-If you cannot add a game as other, then I probably have not amended the code since that game was added. Wait for me to update it, or feel free to submit a pull request.
+Every game in Thunderstore's r2modman ecosystem automatically gets an "Other" option, including games added by ecosystem updates. If a game is not listed at all, it first needs to be added to the upstream ecosystem.
 
 ## Features
 - Support for Risk of Rain 2, Dyson Sphere Program, Valheim, GTFO, BONEWORKS, and more

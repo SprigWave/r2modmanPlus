@@ -6,6 +6,18 @@ import FileUtils from '../../utils/FileUtils';
 import {EcosystemSupportedGames, Platform} from '../schema/ThunderstoreSchema';
 import path from '../../providers/node/path/path';
 
+/**
+ * Fork-specific: expose the "Other" platform for every supported game so the
+ * game executable can be selected manually instead of launching through a
+ * store. This happens at runtime because the ecosystem schema is refreshed
+ * from Thunderstore and would overwrite a bundled JSON patch. The entry is
+ * appended last so each game's default platform stays unchanged.
+ */
+function withOtherPlatform(platforms: StorePlatformMetadata[]): StorePlatformMetadata[] {
+    const hasOther = platforms.some((platform) => platform.storePlatform === Platform.OTHER);
+    return hasOther ? platforms : [...platforms, new StorePlatformMetadata(Platform.OTHER)];
+}
+
 const gameListRef: ComputedRef<Game[]> = computed(() =>
     EcosystemSupportedGames.value.map(([identifier, game]) => new Game(
         game.meta.displayName,
@@ -16,9 +28,9 @@ const gameListRef: ComputedRef<Game[]> = computed(() =>
         game.dataFolderName,
         game.packageIndex,
         identifier,
-        game.distributions.map(
+        withOtherPlatform(game.distributions.map(
             (x) => new StorePlatformMetadata(x.platform, x.identifier || undefined)
-        ),
+        )),
         game.meta.iconUrl ?? "",
         game.gameSelectionDisplayMode,
         game.gameInstanceType,
